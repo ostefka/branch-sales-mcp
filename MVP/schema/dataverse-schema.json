@@ -1,0 +1,325 @@
+{
+  "solution": "BranchSalesTracker",
+  "version": "1.0.0",
+  "description": "MVP for branch sales data collection",
+  
+  "tables": {
+    "SaleEntry": {
+      "displayName": "Sale Entry",
+      "pluralName": "Sale Entries",
+      "description": "Individual sales recorded by branch sellers",
+      "primaryColumn": "sale_title",
+      "ownership": "User",
+      "security": "Private",
+      
+      "columns": {
+        "sale_title": {
+          "type": "Text",
+          "maxLength": 100,
+          "required": true,
+          "description": "Auto-generated: ProductName - Date"
+        },
+        "sale_date": {
+          "type": "DateOnly",
+          "required": true,
+          "default": "Today"
+        },
+        "product_category": {
+          "type": "Choice",
+          "required": true,
+          "options": [
+            { "label": "Consumer Loans", "value": 100 },
+            { "label": "Loan Protection", "value": 200 },
+            { "label": "Investment Products", "value": 300 },
+            { "label": "Deposit Products", "value": 400 },
+            { "label": "Insurance", "value": 500 },
+            { "label": "Group Member Products", "value": 600 }
+          ]
+        },
+        "product_name": {
+          "type": "Text",
+          "maxLength": 100,
+          "required": true,
+          "description": "Product name from Product Catalog lookup"
+        },
+        "sale_amount": {
+          "type": "Currency",
+          "required": false,
+          "description": "Sale amount in HUF (required for amount-based products)"
+        },
+        "monthly_deposit": {
+          "type": "Currency",
+          "required": false,
+          "description": "For Home Savings Fund - monthly deposit amount"
+        },
+        "crm_used": {
+          "type": "Boolean",
+          "required": true,
+          "default": false,
+          "description": "Was CRM system used for this sale?"
+        },
+        "ptr_used": {
+          "type": "Boolean",
+          "required": false,
+          "default": false,
+          "description": "Was PTR (Financial Planning) used?"
+        },
+        "online_education": {
+          "type": "Boolean",
+          "required": false,
+          "default": false,
+          "description": "Was online education questionnaire completed?"
+        },
+        "is_referral": {
+          "type": "Boolean",
+          "required": true,
+          "default": false,
+          "description": "Is this a referral from another channel?"
+        },
+        "referral_source": {
+          "type": "Choice",
+          "required": false,
+          "options": [
+            { "label": "Branch Referral", "value": 1 },
+            { "label": "CC (Contact Center) Referral", "value": 2 },
+            { "label": "Mobile Banker Referral", "value": 3 },
+            { "label": "Partner Referral", "value": 4 },
+            { "label": "Online Channel", "value": 5 }
+          ]
+        },
+        "customer_id": {
+          "type": "Text",
+          "maxLength": 20,
+          "required": false,
+          "description": "Customer identifier (optional for tracking)"
+        },
+        "notes": {
+          "type": "MultilineText",
+          "maxLength": 500,
+          "required": false
+        },
+        "calculated_base_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "description": "Auto-calculated by Power Automate"
+        },
+        "calculated_bonus_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "description": "CRM/PTR/Education bonus points"
+        },
+        "calculated_total_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "description": "Total points after all rules applied"
+        },
+        "point_calculation_details": {
+          "type": "MultilineText",
+          "maxLength": 1000,
+          "required": false,
+          "description": "Explanation of how points were calculated"
+        },
+        "status": {
+          "type": "Choice",
+          "required": true,
+          "default": 1,
+          "options": [
+            { "label": "Draft", "value": 1 },
+            { "label": "Submitted", "value": 2 },
+            { "label": "Approved", "value": 3 },
+            { "label": "Synced to Central", "value": 4 }
+          ]
+        },
+        "synced_date": {
+          "type": "DateTime",
+          "required": false,
+          "description": "When this record was synced to central system"
+        }
+      }
+    },
+    
+    "ProductCatalog": {
+      "displayName": "Product Catalog",
+      "pluralName": "Product Catalog",
+      "description": "Reference table with all products and scoring rules",
+      "primaryColumn": "product_name",
+      "ownership": "Organization",
+      "security": "Reference",
+      
+      "columns": {
+        "product_name": {
+          "type": "Text",
+          "maxLength": 100,
+          "required": true
+        },
+        "product_code": {
+          "type": "Text",
+          "maxLength": 20,
+          "required": true
+        },
+        "category": {
+          "type": "Choice",
+          "required": true,
+          "options": [
+            { "label": "Consumer Loans", "value": 100 },
+            { "label": "Loan Protection", "value": 200 },
+            { "label": "Investment Products", "value": 300 },
+            { "label": "Deposit Products", "value": 400 },
+            { "label": "Insurance", "value": 500 },
+            { "label": "Group Member Products", "value": 600 }
+          ]
+        },
+        "base_points": {
+          "type": "WholeNumber",
+          "required": true
+        },
+        "crm_bonus_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "default": 0
+        },
+        "ptr_bonus_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "default": 0
+        },
+        "is_amount_based": {
+          "type": "Boolean",
+          "required": true,
+          "default": false,
+          "description": "Points calculated based on amount?"
+        },
+        "points_per_amount": {
+          "type": "Decimal",
+          "required": false,
+          "description": "Points earned per HUF amount (e.g., 8 per 1.25M)"
+        },
+        "amount_threshold": {
+          "type": "Currency",
+          "required": false,
+          "description": "Amount threshold for points calculation"
+        },
+        "max_points": {
+          "type": "WholeNumber",
+          "required": false,
+          "description": "Maximum points cap (e.g., 60 for insurance)"
+        },
+        "is_tiered": {
+          "type": "Boolean",
+          "required": false,
+          "default": false
+        },
+        "tier_rules_json": {
+          "type": "MultilineText",
+          "required": false,
+          "description": "JSON for tiered rules (Home Savings Fund)"
+        },
+        "referral_branch_split": {
+          "type": "Decimal",
+          "required": false,
+          "default": 0.5,
+          "description": "Percentage for branch referral split"
+        },
+        "referral_cc_split": {
+          "type": "Decimal",
+          "required": false,
+          "default": 1.0
+        },
+        "online_education_multiplier": {
+          "type": "Decimal",
+          "required": false,
+          "default": 1.0,
+          "description": "1.2 for 120% bonus"
+        },
+        "active": {
+          "type": "Boolean",
+          "required": true,
+          "default": true
+        },
+        "effective_from": {
+          "type": "DateOnly",
+          "required": true
+        },
+        "effective_to": {
+          "type": "DateOnly",
+          "required": false
+        }
+      }
+    },
+
+    "DailySummary": {
+      "displayName": "Daily Summary",
+      "pluralName": "Daily Summaries",
+      "description": "Aggregated daily summary per seller (for manager review)",
+      "primaryColumn": "summary_title",
+      "ownership": "User",
+      "security": "Collaborate",
+      
+      "columns": {
+        "summary_title": {
+          "type": "Text",
+          "maxLength": 100,
+          "required": true,
+          "description": "Auto: SellerName - Date"
+        },
+        "summary_date": {
+          "type": "DateOnly",
+          "required": true
+        },
+        "total_sales_count": {
+          "type": "WholeNumber",
+          "required": true,
+          "default": 0
+        },
+        "total_base_points": {
+          "type": "WholeNumber",
+          "required": true,
+          "default": 0
+        },
+        "total_bonus_points": {
+          "type": "WholeNumber",
+          "required": true,
+          "default": 0
+        },
+        "total_points": {
+          "type": "WholeNumber",
+          "required": true,
+          "default": 0
+        },
+        "approved_by_manager": {
+          "type": "Boolean",
+          "required": false,
+          "default": false
+        },
+        "manager_notes": {
+          "type": "MultilineText",
+          "required": false
+        }
+      }
+    }
+  },
+
+  "relationships": [
+    {
+      "name": "SaleEntry_ProductCatalog",
+      "type": "ManyToOne",
+      "fromTable": "SaleEntry",
+      "fromColumn": "product_lookup",
+      "toTable": "ProductCatalog",
+      "behavior": "Referential"
+    },
+    {
+      "name": "DailySummary_SaleEntries",
+      "type": "OneToMany",
+      "fromTable": "DailySummary",
+      "toTable": "SaleEntry",
+      "description": "Link sales to daily summary"
+    }
+  ],
+
+  "securityNotes": {
+    "SaleEntry": "Private - Sellers see own records only, Managers see all",
+    "ProductCatalog": "Reference - Everyone can read, only Admins can edit",
+    "DailySummary": "Collaborate - Sellers see own, can read others, Managers full access"
+  }
+}

@@ -1,0 +1,22 @@
+# Name: Conversation Start
+# This system topic triggers when the agent receives an Activity indicating the beginning of a new conversation. If you do not want the agent to initiate the conversation, disable this topic.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendMessage_M0LuhV
+      activity:
+        text:
+          - |
+            👋 Hello! I'm the **Branch Performance Assistant**.
+            
+            I can help you with:
+            - 📊 **Calculate points** for product sales
+            - 📋 **Explain scoring rules** for any product
+            - ❓ **Answer questions** about bonuses and referral splits
+            
+            Just tell me about a sale and I'll calculate the points!
+        speak:
+          - Hello and welcome to the Branch Performance Assistant. I can help you calculate points for product sales and explain scoring rules. What would you like to know?

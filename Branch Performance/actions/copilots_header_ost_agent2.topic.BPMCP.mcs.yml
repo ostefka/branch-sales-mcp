@@ -1,0 +1,14 @@
+# Name: BP MCP
+# calculates branch performance. calculate points, list products, record sales
+kind: TaskDialog
+modelDisplayName: BP MCP
+modelDescription: calculates branch performance. calculate points, list products, record sales
+action:
+  kind: InvokeExternalAgentTaskAction
+  connectionReference: copilots_header_ost_agent2.shared_ost-5fbp-20mcp-5fe01cc8697db6428f.95b00895ea934df59334cb5305ec6a0c
+  connectionProperties:
+    mode: Invoker
+
+  operationDetails:
+    kind: ModelContextProtocolMetadata
+    operationId: InvokeServer

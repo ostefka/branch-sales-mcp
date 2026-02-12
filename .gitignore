@@ -1,0 +1,23 @@
+# Secrets and local config
+.env
+*.secret
+.mcp-api-key.txt
+PROGRESS.md
+MVP/DEMO_PLAN.md
+
+# Azure CLI local config
+.azure/
+
+# Node
+node_modules/
+npm-debug.log
+dist/
+build/
+
+# IDE
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,35 @@
+# Build stage
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+ARG VITE_AZURE_CLIENT_ID
+ARG VITE_AZURE_TENANT_ID
+ARG VITE_REDIRECT_URI
+ARG VITE_DATAVERSE_URL
+ARG VITE_MCP_URL
+ARG VITE_MCP_API_KEY
+
+ENV VITE_AZURE_CLIENT_ID=$VITE_AZURE_CLIENT_ID
+ENV VITE_AZURE_TENANT_ID=$VITE_AZURE_TENANT_ID
+ENV VITE_REDIRECT_URI=$VITE_REDIRECT_URI
+ENV VITE_DATAVERSE_URL=$VITE_DATAVERSE_URL
+ENV VITE_MCP_URL=$VITE_MCP_URL
+ENV VITE_MCP_API_KEY=$VITE_MCP_API_KEY
+
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

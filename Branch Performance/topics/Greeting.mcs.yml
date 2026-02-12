@@ -1,0 +1,35 @@
+# Name: Greeting
+# This topic is triggered when the user greets the agent.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Greeting
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Good afternoon
+      - Good morning
+      - Hello
+      - Hey
+      - Hi
+      - Szia
+      - Helló
+
+  actions:
+    - kind: SendActivity
+      id: sendMessage_abmysR
+      activity:
+        text:
+          - |
+            Hello! 👋 How can I help you today?
+            
+            You can ask me things like:
+            - "What products are available?"
+            - "Calculate points for a sale"
+            - "Show sales summary"
+        speak:
+          - Hello, how can I help you with points calculation today?
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_01At22
